@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>かんたん家計簿</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>かんたん家計簿</h1>
+      <p class="subtitle">収入と支出を記録しよう</p>
+    </header>
+
+    <!-- 合計の表示 -->
+    <section class="summary">
+      <div class="card">
+        <span class="label">収入</span>
+        <span class="value income">¥{{ "{:,}".format(income) }}</span>
+      </div>
+      <div class="card">
+        <span class="label">支出</span>
+        <span class="value expense">¥{{ "{:,}".format(expense) }}</span>
+      </div>
+      <div class="card balance-card">
+        <span class="label">残高</span>
+        <span class="value {{ 'income' if balance >= 0 else 'expense' }}">¥{{ "{:,}".format(balance) }}</span>
+      </div>
+    </section>
+
+    <!-- 記録を追加するフォーム -->
+    <section class="form-section">
+      <h2>記録を追加</h2>
+      <form action="{{ url_for('add') }}" method="post" class="entry-form">
+        <div class="field">
+          <label>日付</label>
+          <input type="date" name="date" value="{{ today }}">
+        </div>
+        <div class="field">
+          <label>種類</label>
+          <select name="type">
+            <option value="expense">支出</option>
+            <option value="income">収入</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>カテゴリ</label>
+          <select name="category">
+            {% for c in categories %}
+            <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>金額</label>
+          <input type="number" name="amount" min="1" placeholder="0" required>
+        </div>
+        <div class="field field-wide">
+          <label>メモ</label>
+          <input type="text" name="memo" placeholder="任意">
+        </div>
+        <button type="submit" class="add-btn">追加する</button>
+      </form>
+    </section>
+
+    <!-- 記録の一覧 -->
+    <section class="list-section">
+      <h2>履歴</h2>
+      {% if entries %}
+      <table class="entry-table">
+        <thead>
+          <tr>
+            <th>日付</th>
+            <th>カテゴリ</th>
+            <th>メモ</th>
+            <th class="right">金額</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in entries %}
+          <tr>
+            <td class="date-cell">{{ e.date }}</td>
+            <td><span class="tag">{{ e.category }}</span></td>
+            <td class="memo-cell">{{ e.memo }}</td>
+            <td class="right {{ 'income' if e.type == 'income' else 'expense' }}">
+              {{ '+' if e.type == 'income' else '-' }}¥{{ "{:,}".format(e.amount) }}
+            </td>
+            <td class="right">
+              <form action="{{ url_for('delete', entry_id=e.id) }}" method="post"
+                    onsubmit="return confirm('削除しますか？');">
+                <button type="submit" class="del-btn" title="削除">×</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">まだ記録がありません。上のフォームから追加してみましょう。</p>
+      {% endif %}
+    </section>
+  </div>
+</body>
+</html>

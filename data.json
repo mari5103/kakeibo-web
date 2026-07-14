@@ -1,0 +1,10 @@
+[
+  {
+    "id": 1,
+    "date": "2026-07-14",
+    "type": "income",
+    "category": "食費",
+    "amount": 100,
+    "memo": ""
+  }
+]
