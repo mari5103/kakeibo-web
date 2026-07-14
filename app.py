@@ -83,6 +83,43 @@ def add():
     return redirect(url_for("index"))
 
 
+@app.route("/edit/<int:entry_id>")
+def edit(entry_id):
+    """編集ページ。指定した記録の内容をフォームに表示する。"""
+    entries = load_entries()
+    # idが一致する記録を探す（無ければトップに戻す）
+    entry = next((e for e in entries if e["id"] == entry_id), None)
+    if entry is None:
+        return redirect(url_for("index"))
+    return render_template("edit.html", entry=entry, categories=CATEGORIES)
+
+
+@app.route("/edit/<int:entry_id>", methods=["POST"])
+def update(entry_id):
+    """編集フォームから送られた内容で、記録を1件書き換える。"""
+    entries = load_entries()
+
+    # 金額は数字に変換。おかしな値なら編集ページに戻す
+    try:
+        amount = int(request.form.get("amount", ""))
+    except ValueError:
+        return redirect(url_for("edit", entry_id=entry_id))
+    if amount <= 0:
+        return redirect(url_for("edit", entry_id=entry_id))
+
+    # 該当する記録を見つけて、中身を上書きする
+    for e in entries:
+        if e["id"] == entry_id:
+            e["date"] = request.form.get("date") or e["date"]
+            e["type"] = "income" if request.form.get("type") == "income" else "expense"
+            e["category"] = request.form.get("category", "その他")
+            e["amount"] = amount
+            e["memo"] = request.form.get("memo", "").strip()
+            break
+    save_entries(entries)
+    return redirect(url_for("index"))
+
+
 @app.route("/delete/<int:entry_id>", methods=["POST"])
 def delete(entry_id):
     """指定したidの記録を削除する。"""

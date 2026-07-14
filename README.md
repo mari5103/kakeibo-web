@@ -31,7 +31,7 @@ python app.py
 2. Render で「New +」→「Web Service」を選び、そのリポジトリを連携
 3. 設定を以下のようにする
    - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `gunicorn app:app`
+   - **Start Command**: `gunicorn app:app --bind 0.0.0.0:$PORT`
 4. 「Create Web Service」で公開完了
 
 > メモ: Render の無料プランはファイルが再起動時にリセットされることがあります。

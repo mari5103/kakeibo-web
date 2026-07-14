@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>かんたん家計簿</title>
+  <title>家計簿アプリ</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>かんたん家計簿</h1>
-      <p class="subtitle">収入と支出を記録しよう</p>
+      <h1>家計簿アプリ</h1>
     </header>
 
     <!-- 合計の表示 -->
@@ -87,7 +86,8 @@
             <td class="right {{ 'income' if e.type == 'income' else 'expense' }}">
               {{ '+' if e.type == 'income' else '-' }}¥{{ "{:,}".format(e.amount) }}
             </td>
-            <td class="right">
+            <td class="right actions">
+              <a href="{{ url_for('edit', entry_id=e.id) }}" class="edit-btn" title="編集">編集</a>
               <form action="{{ url_for('delete', entry_id=e.id) }}" method="post"
                     onsubmit="return confirm('削除しますか？');">
                 <button type="submit" class="del-btn" title="削除">×</button>

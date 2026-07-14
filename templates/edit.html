@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>記録を編集 - 家計簿アプリ</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>記録を編集</h1>
+    </header>
+
+    <section class="form-section">
+      <!-- 保存先は同じidのPOST。現在の値を初期表示している -->
+      <form action="{{ url_for('update', entry_id=entry.id) }}" method="post" class="entry-form">
+        <div class="field">
+          <label>日付</label>
+          <input type="date" name="date" value="{{ entry.date }}">
+        </div>
+        <div class="field">
+          <label>種類</label>
+          <select name="type">
+            <option value="expense" {{ 'selected' if entry.type == 'expense' }}>支出</option>
+            <option value="income" {{ 'selected' if entry.type == 'income' }}>収入</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>カテゴリ</label>
+          <select name="category">
+            {% for c in categories %}
+            <option value="{{ c }}" {{ 'selected' if entry.category == c }}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>金額</label>
+          <input type="number" name="amount" min="1" value="{{ entry.amount }}" required>
+        </div>
+        <div class="field field-wide">
+          <label>メモ</label>
+          <input type="text" name="memo" value="{{ entry.memo }}" placeholder="任意">
+        </div>
+        <div class="form-actions">
+          <a href="{{ url_for('index') }}" class="cancel-btn">キャンセル</a>
+          <button type="submit" class="add-btn">保存する</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
